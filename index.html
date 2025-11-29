@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Course Manager</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        padding: 35px;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: auto;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 18px;
+        box-shadow: 0 6px 22px rgba(0,0,0,0.12);
+    }
+
+    h2 {
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 25px;
+        color: #1f2937;
+    }
+
+    input {
+        padding: 12px;
+        width: 31%;
+        margin-right: 1%;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        margin-bottom: 12px;
+        font-size: 16px;
+    }
+
+    #addBtn {
+        padding: 13px 20px;
+        background: #2563eb;
+        color: white;
+        border-radius: 8px;
+        border: none;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    #addBtn:hover {
+        background: #1e40af;
+    }
+
+    .filter-bar {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        margin-right: 8px;
+        background: #e5e7eb;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .filter-btn.active {
+        background: #2563eb;
+        color: white;
+    }
+
+    .summary-box {
+        padding: 10px 15px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .student-card {
+        background: #ffffff;
+        margin-top: 22px;
+        padding: 20px;
+        border-radius: 16px;
+        border-left: 6px solid #4f46e5;
+        transition: 0.25s;
+        box-shadow: 0px 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .student-card:hover {
+        transform: scale(1.01);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .tag {
+        background: #4f46e5;
+        padding: 5px 12px;
+        border-radius: 6px;
+        color: white;
+        margin-right: 6px;
+        font-size: 13px;
+    }
+
+    .grade {
+        margin-top: 10px;
+        font-weight: bold;
+        padding: 5px 10px;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .red { background: #dc2626; color: white; }
+    .orange { background: #f97316; color: white; }
+    .green { background: #16a34a; color: white; }
+
+    .action-bar {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .small-btn {
+        padding: 7px 14px;
+        background: #475569;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .small-btn:hover {
+        background: #334155;
+    }
+
+    .slice-box {
+        background: #e2e8f0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-top: 8px;
+        font-size: 14px;
+    }
+
+    .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 16px;
+    }
+
+    .toggle {
+        width: 32px;
+        height: 32px;
+        border: 2px solid #4b5563;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .toggle.applied {
+        background: #10b981;
+        border-color: #10b981;
+        color: white;
+    }
+
+    .deleteBtn {
+        background: #ef4444;
+        padding: 9px 18px;
+        border-radius: 6px;
+        color: white;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .deleteBtn:hover {
+        background: #b91c1c;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Course Manager</h2>
+
+    <input id="name" placeholder="Student Name">
+    <input id="course" placeholder="Courses: HTML, CSS, JS">
+    <input id="marks" placeholder="Marks: 78, 88, 90">
+
+    <button id="addBtn" onclick="addStudent()">Add Student</button>
+
+    <div class="filter-bar">
+        <div>
+            <button class="filter-btn active" onclick="setFilter('all')">All</button>
+            <button class="filter-btn" onclick="setFilter('selected')">Selected</button>
+            <button class="filter-btn" onclick="setFilter('rejected')">Rejected</button>
+        </div>
+        <div class="summary-box" id="summary"></div>
+    </div>
+
+    <div id="list"></div>
+</div>
+
+<script>
+let students = [];
+let idCounter = 1;
+let filterMode = "all";
+
+const generateID = () => `STU-${String(idCounter).padStart(3,"0")}`;
+
+function addStudent() {
+    const name = document.getElementById("name").value.trim();
+    const courses = document.getElementById("course").value.trim().split(",").map(x=>x.trim());
+    const marks = document.getElementById("marks").value.trim().split(",").map(x=>Number(x.trim()));
+
+    if (!name || courses[0] === "") return;
+
+    students.push({
+        id: generateID(),
+        name,
+        courses,
+        marks,
+        status: "Rejected"
+    });
+
+    idCounter++;
+    renderStudents();
+}
+
+function addCourse(id) {
+    const c = prompt("Enter course:");
+    if (!c) return;
+    students.find(s=>s.id===id).courses.push(c);
+    renderStudents();
+}
+
+function popCourse(id) {
+    const s = students.find(st => st.id === id);
+    if (!s || s.courses.length === 0) {
+        alert("No courses to remove.");
+        return;
+    }
+
+    let list = "Select course number to remove:\n";
+    s.courses.forEach((c, i) => list += `${i + 1}. ${c}\n`);
+
+    let choice = prompt(list);
+    if (!choice || isNaN(choice)) return;
+
+    let index = Number(choice) - 1;
+    if (index < 0 || index >= s.courses.length) return;
+
+    s.courses.splice(index, 1);
+    renderStudents();
+}
+
+function slicePreview(id) {
+    const s = students.find(st=>st.id===id);
+    s.slicePreview = s.courses.slice(0,2).join(", ") || "No Courses";
+    renderStudents();
+}
+
+function toggleStatus(id) {
+    const s = students.find(st=>st.id===id);
+    s.status = s.status === "Selected" ? "Rejected" : "Selected";
+    renderStudents();
+}
+
+function deleteStudent(id) {
+    students = students.filter(s=>s.id!==id);
+    renderStudents();
+}
+
+function setFilter(mode) {
+    filterMode = mode;
+    document.querySelectorAll(".filter-btn").forEach(btn=>btn.classList.remove("active"));
+    event.target.classList.add("active");
+    renderStudents();
+}
+
+function getGradeColor(avg) {
+    if (avg < 50) return "red";
+    if (avg < 75) return "orange";
+    return "green";
+}
+
+function updateSummary() {
+    const total = students.length;
+    const selected = students.filter(s=>s.status==="Selected").length;
+    const rejected = total - selected;
+
+    document.getElementById("summary").innerHTML =
+        `Total: <b>${total}</b> | Selected: <b style='color:#16a34a'>${selected}</b> | Rejected: <b style='color:#dc2626'>${rejected}</b>`;
+}
+
+function renderStudents() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    let filtered = students;
+    if (filterMode === "selected") filtered = students.filter(s=>s.status==="Selected");
+    if (filterMode === "rejected") filtered = students.filter(s=>s.status==="Rejected");
+
+    filtered.forEach(s=>{
+        let avg = s.marks.length ? s.marks.reduce((a,b)=>a+b)/s.marks.length : 0;
+
+        const previewText = s.slicePreview ? s.slicePreview : "Click Slice View";
+
+        const card = document.createElement("div");
+        card.className = "student-card";
+
+        card.innerHTML = `
+            <h3>${s.name} <span style="font-size:14px;color:#6b7280;">(${s.id})</span></h3>
+
+            <div><b>Courses:</b> ${s.courses.map(c=>`<span class='tag'>${c}</span>`).join("")}</div>
+
+            <div class="action-bar">
+                <button class="small-btn" onclick="addCourse('${s.id}')">+ Add Course</button>
+                <button class="small-btn" onclick="popCourse('${s.id}')">Remove Course</button>
+                <button class="small-btn" onclick="slicePreview('${s.id}')">Slice View</button>
+            </div>
+
+            <div class="slice-box">Preview (First 2 Courses): <b>${previewText}</b></div>
+
+            <div><b>Marks:</b> ${s.marks.join(", ") || "No Marks"}</div>
+
+            <div class="grade ${getGradeColor(avg)}">
+                Average: ${avg ? avg.toFixed(2)+"%" : "N/A"}
+            </div>
+
+            <div class="row">
+                <div class="toggle ${s.status==="Selected"?"applied":""}" onclick="toggleStatus('${s.id}')">
+                    ${s.status==="Selected" ? "✓" : ""}
+                </div>
+                <button class="deleteBtn" onclick="deleteStudent('${s.id}')">Delete</button>
+            </div>
+
+            <div><b>Status:</b> ${s.status}</div>
+        `;
+
+        list.appendChild(card);
+    });
+
+    updateSummary();
+}
+</script>
+
+</body>
+</html>
